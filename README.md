@@ -18,14 +18,11 @@ os-worksheet1/
     ├── task1.asm
     └── task1.o / driver.o / asm_io.o / task1
 
-Task 1: Basic x86 Assembly and C Integration
-Overview
-In this task, an x86 assembly program (task1.asm) was implemented to perform basic arithmetic on integers stored in global memory and output the result using functions provided by asm_io.asm. The assembly program defines an entry point asm_main which is invoked from a standard C driver (driver.c).
+Task 1: Overview of Basic x86 Assembly and C Integration
+The task was to write an x86 assembly program (task1.asm) that performed some basic arithmetic on integers stored in global memory, and output the result using functions provided by asm_io.asm. The assembly program declares an entry point asm_main, which is called from a normal C driver (driver.c).
 
-Implementation Details
-1. C Driver (src/driver.c)
-The driver file serves as the main entry point for the C runtime system, declaring the external assembly function asm_main using the cdecl calling convention and returning its status code:
-#include <stdio.h>
+Implementation Notes
+1. C Driver (src/driver.c) The driver file is the main entry point for the C runtime system. It declares the external assembly function `asm_main` with the `cdecl` calling convention, and returns its status code: #include <stdio.h>
 
 int __attribute__((cdecl)) asm_main(void);
 
@@ -35,16 +32,16 @@ int main() {
     return ret_status;
 }
 
-2. Assembly Program (src/task1.asm)
-The assembly program defines two 32-bit double-word integers (num1 and num2) in the .data segment. The asm_main routine performs the following:
+2. Assembly Code (src/task1.asm)
+In the assembly code, it declares two 32-bit double-word integers (num1 and num2) in the .data segment. The asm_main function performs the following tasks:
 
-Sets up a standard stack frame (enter 0, 0) and saves general-purpose registers (pusha).
+Creates a normal stack frame (enter 0, 0), saves all the general-purpose registers (pusha).
 
-Moves num1 into the EAX register and adds num2 to EAX.
+Move num1 into the EAX register and add num2 to EAX.
 
-Calls print_int to display the sum in EAX, followed by print_nl for a line break.
+It calls print_int to print the sum in EAX, and then calls print_nl to print a newline.
 
-Restores registers (popa), sets the exit code 0 in EAX, and cleans up the stack frame (leave, ret).
+popa ; restore registers mov eax, 0 ; return code leave ; clean up stack frame ret
 
 %include "asm_io.inc"
 
@@ -70,42 +67,41 @@ asm_main:
     leave               ; Clean up stack frame
     ret
 
-Building and Running Task 1
-To compile, assemble, link, and execute the program on CSCTCloud, run the following commands inside the src/ directory:
-# Assemble assembly source files into 32-bit ELF object files
-nasm -f elf task1.asm -o task1.o
-nasm -f elf asm_io.asm -o asm_io.o
+Task 1: Building and running
+To compile, assemble, link and run the program on CSCTCloud, enter the following commands in the src/ directory:
+Compile the assembly source files to 32-bit ELF object files using nasm -f elf task1.asm -o task1.o and nasm -f elf asm_io.asm -o asm_io.o.
 
-# Compile C driver into 32-bit object file
-gcc -m32 -c driver.c -o driver.o
+Compile the C driver to a 32 bit object file with gcc -m32 -c driver.c -o driver.o
 
-# Link object files into final executable (-no-pie disables position-independent execution)
-gcc -m32 driver.o task1.o asm_io.o -o task1 -no-pie
+gcc -m32 driver Link object files to make the final executable (-no-pie disables position-independent execution)o task1.o asm_io.o -o task1 -no-pie
 
-# Run the program
-./task1 
+Run the program ./task1 
 
-Results & Output
-Running ./task1 outputs the sum of 25 and 17:
-42
+Running ./task1 shows the sum of 25 and 17: 42
 
-Task 2: Loops and Conditionals in x86 Assembly
+Task 2 – x86 Assembly Conditionals & Loops
 
-Overview
+Introduction
 
-Task 2 explores control flow constructs in 32-bit x86 assembly, focusing on conditional jumps (cmp, jle, jge, jl, jg), register-based looping (loop), buffer string manipulation, and array indexing using relative offset addressing.
+This task demonstrates 32-bit x86 assembly conditionals and jumps including: cmp, jle, jge, jl and jg. Further topics include: loops which reference registers; and string and array access using offset.
 
-Task 2.1: Input Validation and String Loops (task2_1.asm)
+Task 2.1 – Input and String Looping (task2_1.asm)
 
-Description & Logic
+Description
 
-This program prompts the user for their name and an iteration count $N$. It validates that $50 < N < 100$:
+The program requests a users name and a number $N$. It then checks that $N$ is between 50 and 100.
 
-String Input: Reads individual characters via call read_char into a reserved 64-byte buffer in .bss until a newline (ASCII 10) or carriage return (ASCII 13) is encountered, appending a null terminator (0).
+String Input
 
-Range Validation: Uses cmp with conditional jump instructions (jle and jge) to enforce $50 < N < 100$. If $N \le 50$ or $N \ge 100$, execution jumps to invalid_range to display an error message.
+Characters are entered using call read_char and stored in a 64 byte buffer in .bss. Data entry ceases when either a newline (ASCII 10) or carriage return (ASCII 13) is detected. A null (0) is added to the end of the string.
 
-Loop Execution: Stores $N$ into ECX and uses the x86 loop instruction to repeatedly output "Welcome, <Name>!". The ECX register is preserved on the stack (push ecx / pop ecx) around string I/O calls to prevent library functions from overwriting the counter.
+Number Range Check
+
+The program compares $N$ using cmp. Should $N$ be ≤50 or ≥100, it transfers execution to the label invalid_range where an error message is printed.
+
+String Output Loop
+
+$N$ is placed in ECX and the x86 loop command is used to print “Welcome, !” $N$ times. push and pop operations are used to save and restore ECX values so that library routines do not modify the loop control variable during string input/output.
 
 Key Code Snippet
 
@@ -137,23 +133,23 @@ gcc -m32 driver.o task2_1.o asm_io.o -o task2_1 -no-pie
 ./task2_1
 
 
-Verification & Screenshots
+Validation and evidence
 
-Valid Case ($N = 55$): Prints "Welcome, <Name>!" 55 times.
+Valid case (N = 55): Outputs ‘Welcome, !’ 55 times.
 
-Invalid Case ($N = 30$ or $N = 100$): Prints "Error: Number must be strictly greater than 50 and less than 100.".
+Invalid case (N = 30 or 100): Outputs "Error: Number must be strictly greater than 50 and less than 100."
 
-Task 2.2: Array Allocation and Summation (task2_2.asm)
+Task 2.2 – Array creation and summing (task2_2.asm)
 
-Description & Logic
+Explanation
 
-This program demonstrates contiguous memory allocation, iterative array initialization, and element summation:
+This programme illustrates how to allocate space for an array, populate it and then sum its elements.
 
-Memory Reservation: Reserves 100 double-word slots (400 bytes total) in the .bss section: array resd 100.
+Space Allocation: Allocates 100 double word (400 byte) entries to an array within the .bss segment: array resd 100.
 
-Initialization Loop: Uses EBX as a byte offset (incrementing by 4 each step for 32-bit integers) and ECX initialized to 100 as the loop counter, writing values 1 through 100 into [array + ebx].
+Array Population: EBX acts as a byte pointer, which is increased by 4 for every 32-bit integer. The counter register (ECX) is first set to 100. The numbers 1 to 100 are then inputted to [array + ebx].
 
-Summation Loop: Iterates through the array offset locations, accumulating element values into EAX to compute $\sum_{i=1}^{100} i = 5050$.
+Array Summing: The offset addresses of the array are cycled through. The value of each element is added to EAX so that the sum of i (from 1 to 100) can be calculated (this equals 5050).
 
 Key Code Snippet
 
@@ -186,26 +182,31 @@ gcc -m32 driver.o task2_2.o asm_io.o -o task2_2 -no-pie
 ./task2_2
 
 
-Output
+Sum of bytes 1-100 = 5050
 
-The sum of array elements from 1 to 100 is: 5050
+Task 2.3 – Variable range sum
 
+Description
 
-Task 2.3: Dynamic Range Validation and Summation (task2_3.asm)
+Generalises on Task 2.2 to allow for variable start and end points ($S$ and $E$) of a sum.
 
-Description & Logic
+Input & Validation
 
-This task extends Task 2.2 by allowing dynamic user-specified sum bounds ($S$ to $E$):
+Requests start and end values for $S$ and $E$. Compares these to ensure that $1 \leq S \leq E \leq 100$ is satisfied and uses jl and jg conditional jumps for this.
 
-Input & Validation: Prompts for start index $S$ and end index $E$. Verifies $1 \le S \le E \le 100$ using cmp and conditional branches (jl, jg).
+Offset and Loop Determination
 
-Offset & Iteration Calculation:
+Offset
 
-Initial Offset: Starting byte offset is calculated as $(S - 1) \times 4$ using bitwise shift left (shl eax, 2).
+Determined by $(S - 1) \times 4$. Bitwise shift left (shl eax, 2) facilitates this multiplication by 4.
 
-Loop Count: Number of iterations is computed as $\text{count} = E - S + 1$ and stored in ECX.
+Loop
 
-Summation: Accumulates elements from array offset address [array + ebx] across ECX iterations.
+Number of loop repetitions is determined by $\text{count} = E - S + 1$, and is then placed into register ECX.
+
+Sum
+
+Values are summed from the array at address [array + ebx] for ECX number of times.
 
 Key Code Snippet
 
@@ -235,24 +236,27 @@ gcc -m32 driver.o task2_3.o asm_io.o -o task2_3 -no-pie
 ./task2_3
 
 
-Verification & Screenshots
+Checking
 
-Range 1 to 10: Outputs 55.
+For Range 1-10: returns 55.
 
-Range 1 to 100: Outputs 5050.
+For Range 1-100: returns 5050.
 
-Invalid Range (e.g., $S=20, E=10$): Displays "Error: Invalid range! Ensure 1 <= start <= end <= 100.".
+Incorrect range (for example S = 20 and E = 10): Prints an error message that reads, "Error: Invalid range! Ensure 1 <= start <= end <= 100."
+
 ---
 
-## Task 3: Automated Build Pipeline (`Makefile`)
+Task 3 – Makefile
 
-### Overview
-To streamline compilation, assembly, and linking across all worksheet tasks, a modular `Makefile` was created in the `src/` directory.
+A `Makefile` was developed within the `src/` directory so that it could be used to easily build, assemble and link all of the worksheets.
 
-### Build Commands
-- **Build all tasks:**
-  ```bash
-  make all
+Build
+
+To build all the worksheets:
+
+```bash
+
+make all
 
 Task 3: Automated Build Pipeline (Makefile)
 
